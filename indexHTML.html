@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>azgooo88 - Fast Food</title>
+    <style>
+        :root {
+            --primary-color: #e63946; /* Vermelho Fast Food */
+            --secondary-color: #f1faee;
+            --dark-color: #1d3557;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: var(--dark-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .product-info h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .product-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .qty-input {
+            width: 50px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .customer-data {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .btn-order {
+            background-color: #25d366; /* Cor do WhatsApp */
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-order:hover {
+            background-color: #128c7e;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>azgooo88</h1>
+    <p>O melhor Fast Food na sua mão</p>
+</header>
+
+<div class="container">
+    <form id="orderForm">
+        
+        <div id="menu">
+            
+            <div class="product-card">
+                <div class="product-info">
+                    <h3>Hamburguer X-Tudo</h3>
+                    <p>Carne, ovo, bacon, salada e molho especial.</p>
+                    <span class="price">MT 250,00</span>
+                </div>
+                <input type="number" class="qty-input" data-name="X-Tudo" data-price="250" value="0" min="0">
+            </div>
+
+            <div class="product-card">
+                <div class="product-info">
+                    <h3>NOME DO PRODUTO AQUI</h3>
+                    <p>Descrição dos ingredientes aqui.</p>
+                    <span class="price">MT 0,00</span>
+                </div>
+                <input type="number" class="qty-input" data-name="NOME_DO_PRODUTO" data-price="0" value="0" min="0">
+            </div>
+
+            <div class="product-card">
+                <div class="product-info">
+                    <h3>NOME DO PRODUTO AQUI</h3>
+                    <p>Descrição dos ingredientes aqui.</p>
+                    <span class="price">MT 0,00</span>
+                </div>
+                <input type="number" class="qty-input" data-name="NOME_DO_PRODUTO" data-price="0" value="0" min="0">
+            </div>
+
+        </div>
+
+        <div class="customer-data">
+            <h3>Dados para Entrega</h3>
+            <input type="text" id="nome" placeholder="Seu Nome" required>
+            <input type="text" id="endereco" placeholder="Endereço Completo" required>
+            <textarea id="obs" placeholder="Alguma observação? (ex: sem cebola)"></textarea>
+        </div>
+
+        <button type="button" class="btn-order" onclick="sendWhatsApp()">Finalizar Pedido via WhatsApp</button>
+    </form>
+</div>
+
+<script>
+    function sendWhatsApp() {
+        const phone = "258845202942"; // Seu número com código do país (Moçambique 258)
+        const nome = document.getElementById('nome').value;
+        const endereco = document.getElementById('endereco').value;
+        const obs = document.getElementById('obs').value;
+        
+        if(!nome || !endereco) {
+            alert("Por favor, preencha seu nome e endereço.");
+            return;
+        }
+
+        let message = `*Pedido azgooo88*%0A%0A`;
+        message += `*Cliente:* ${nome}%0A`;
+        message += `*Endereço:* ${endereco}%0A`;
+        if(obs) message += `*Obs:* ${obs}%0A`;
+        message += `%0A*ÍTENS DO PEDIDO:*%0A`;
+
+        let total = 0;
+        const items = document.querySelectorAll('.qty-input');
+        let hasItems = false;
+
+        items.forEach(item => {
+            const qty = parseInt(item.value);
+            if (qty > 0) {
+                const name = item.getAttribute('data-name');
+                const price = parseFloat(item.getAttribute('data-price'));
+                const subtotal = qty * price;
+                message += `- ${qty}x ${name} (MT ${subtotal.toFixed(2)})%0A`;
+                total += subtotal;
+                hasItems = true;
+            }
+        });
+
+        if (!hasItems) {
+            alert("Por favor, adicione pelo menos um item ao carrinho.");
+            return;
+        }
+
+        message += `%0A*TOTAL: MT ${total.toFixed(2)}*`;
+
+        // Criar link do WhatsApp
+        const whatsappUrl = `https://wa.me/${phone}?text=${message}`;
+        
+        // Abrir link
+        window.open(whatsappUrl, '_blank');
+    }
+</script>
+
+</body>
+</html>
